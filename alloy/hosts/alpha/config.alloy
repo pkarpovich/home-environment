@@ -1,0 +1,85 @@
+logging {
+	level = "warn"
+}
+
+prometheus.exporter.unix "node" { }
+
+prometheus.exporter.cadvisor "docker" {
+	docker_host            = "unix:///var/run/docker.sock"
+	docker_only            = true
+	store_container_labels = true
+}
+
+prometheus.scrape "node" {
+	targets         = prometheus.exporter.unix.node.targets
+	scrape_interval = "60s"
+	forward_to      = [prometheus.remote_write.prom.receiver]
+}
+
+prometheus.scrape "containers" {
+	targets         = prometheus.exporter.cadvisor.docker.targets
+	scrape_interval = "120s"
+	forward_to      = [prometheus.remote_write.prom.receiver]
+}
+
+prometheus.remote_write "prom" {
+	endpoint {
+		url = "https://prometheus.pkarpovich.space/api/v1/write"
+	}
+}
+
+loki.source.syslog "devices" {
+	listener {
+		address       = "0.0.0.0:5514"
+		protocol      = "udp"
+		syslog_format = "rfc5424"
+	}
+	relabel_rules = loki.relabel.syslog.rules
+	forward_to    = [loki.write.local.receiver]
+}
+
+loki.relabel "syslog" {
+	forward_to = []
+
+	rule {
+		source_labels = ["__syslog_message_app_name"]
+		target_label  = "component"
+	}
+
+	rule {
+		source_labels = ["__syslog_message_hostname"]
+		target_label  = "host"
+	}
+
+	rule {
+		source_labels = ["__syslog_message_app_name"]
+		regex         = "voice-esp32"
+		target_label  = "app"
+		replacement   = "tuclaw"
+	}
+
+	rule {
+		source_labels = ["__syslog_message_severity"]
+		target_label  = "level"
+	}
+
+	rule {
+		source_labels = ["level"]
+		regex         = "informational"
+		target_label  = "level"
+		replacement   = "info"
+	}
+
+	rule {
+		source_labels = ["level"]
+		regex         = "warning"
+		target_label  = "level"
+		replacement   = "warn"
+	}
+}
+
+loki.write "local" {
+	endpoint {
+		url = "http://127.0.0.1:3100/loki/api/v1/push"
+	}
+}
