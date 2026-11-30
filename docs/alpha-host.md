@@ -4,7 +4,7 @@ What alpha runs outside docker compose, what a from-scratch rebuild needs, and t
 
 ## Host services (not containers)
 
-- **Grafana Alloy** from `apt.grafana.com`, config in `/etc/alloy/config.alloy`. The config must be `root:alloy` mode 640, and the `alloy` user must be in the `docker` group because the cadvisor exporter reads the socket - a restored config with a foreign gid leaves the service in `failed` with "permission denied".
+- **Grafana Alloy** from `apt.grafana.com`, config in `/etc/alloy/config.alloy`, installed from [`alloy/hosts/alpha/config.alloy`](../alloy/README.md) with `sudo ./alloy/install.sh alpha`. The config must be `root:alloy` mode 640, and the `alloy` user must be in the `docker` group because the cadvisor exporter reads the socket - a restored config with a foreign gid leaves the service in `failed` with "permission denied".
 - **Tailscale**. `/var/lib/tailscale` carries the node identity: restoring that directory before the first `tailscaled` start brings the node back under its old name and address without a login.
 - **prometheus-node-exporter**, **glances**, **smartmontools**, **lm-sensors** from apt.
 - **turtle-harbor**: `/usr/local/bin/th` and `/usr/local/bin/turtled` (GitHub releases), the user unit `~/.config/systemd/user/turtle-harbor.service`, and the script registry in `~/.local/share/turtle-harbor/` - `state.json` is what makes `/health` on port 9200 list scripts instead of `[]`. The unit only runs at boot with `loginctl enable-linger pi`. The scripts' python environment is rebuilt with mise per `turtle-harbor/README.md`; the checked-in `.venv` symlinks into the previous host's mise tree.
