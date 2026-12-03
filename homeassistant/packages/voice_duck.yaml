@@ -1,0 +1,114 @@
+# The voice device (tuclaw-voice-esp32) records until 2 s of silence, and a film
+# playing through the Arc counts as speech. While it records, the Arc plays at a
+# quarter of its volume. The device calls the start webhook when it starts
+# recording and the end webhook when it stops; the timer restores the volume if
+# the end call never comes (a recording lasts 3 minutes at most).
+input_number:
+  voice_duck_saved_volume:
+    name: Voice duck saved volume
+    min: 0
+    max: 1
+    step: 0.01
+  voice_duck_set_volume:
+    name: Voice duck set volume
+    min: 0
+    max: 1
+    step: 0.01
+
+input_boolean:
+  voice_duck_active:
+    name: Voice duck active
+
+timer:
+  voice_duck:
+    name: Voice duck safety
+    duration: "00:03:30"
+    restore: true
+
+automation:
+  - id: voice_duck_arc
+    alias: Voice duck Arc
+    description: Turns the Arc down while the voice device records and back up after.
+    mode: queued
+    triggers:
+      - trigger: webhook
+        webhook_id: tuclaw-voice-recording-start
+        allowed_methods: [POST]
+        local_only: true
+        id: start
+      - trigger: webhook
+        webhook_id: tuclaw-voice-recording-end
+        allowed_methods: [POST]
+        local_only: true
+        id: end
+      - trigger: event
+        event_type: timer.finished
+        event_data:
+          entity_id: timer.voice_duck
+        id: end
+    actions:
+      - variables:
+          volume: "{{ state_attr('media_player.sonos_arc', 'volume_level') | float(0) }}"
+      - choose:
+          - conditions:
+              - condition: trigger
+                id: start
+            sequence:
+              - if:
+                  - condition: state
+                    entity_id: input_boolean.voice_duck_active
+                    state: "on"
+                then:
+                  - action: timer.start
+                    target:
+                      entity_id: timer.voice_duck
+                  - stop: Already ducked, the saved volume stays.
+              - condition: template
+                value_template: >
+                  {{ is_state('media_player.sonos_arc', 'playing')
+                     and not state_attr('media_player.sonos_arc', 'is_volume_muted')
+                     and volume > 0.02 }}
+              - variables:
+                  ducked: "{{ [(volume / 4) | round(2), 0.01] | max }}"
+              - action: input_number.set_value
+                target:
+                  entity_id: input_number.voice_duck_saved_volume
+                data:
+                  value: "{{ volume }}"
+              - action: input_number.set_value
+                target:
+                  entity_id: input_number.voice_duck_set_volume
+                data:
+                  value: "{{ ducked }}"
+              - action: input_boolean.turn_on
+                target:
+                  entity_id: input_boolean.voice_duck_active
+              - action: media_player.volume_set
+                target:
+                  entity_id: media_player.sonos_arc
+                data:
+                  volume_level: "{{ ducked }}"
+              - action: timer.start
+                target:
+                  entity_id: timer.voice_duck
+          - conditions:
+              - condition: trigger
+                id: end
+              - condition: state
+                entity_id: input_boolean.voice_duck_active
+                state: "on"
+            sequence:
+              - action: input_boolean.turn_off
+                target:
+                  entity_id: input_boolean.voice_duck_active
+              - action: timer.cancel
+                target:
+                  entity_id: timer.voice_duck
+              - condition: template
+                value_template: >
+                  {{ (volume - states('input_number.voice_duck_set_volume') | float(0)) | abs < 0.005 }}
+              - action: media_player.volume_set
+                target:
+                  entity_id: media_player.sonos_arc
+                data:
+                  volume_level: "{{ states('input_number.voice_duck_saved_volume') | float }}"
