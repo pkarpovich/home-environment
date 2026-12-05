@@ -882,10 +882,12 @@ identity_providers:
           - 'yotei:read'
           - 'yotei:write'
           - 'plex:read'
+          - 'telegram:read'
           - 'offline_access'
         audience:
           - 'https://yotei.pkarpovich.space/mcp'
           - 'https://plex-mcp.{{ mustEnv "ROOT_DOMAIN" }}/mcp'
+          - 'https://telegram-user-mcp.{{ mustEnv "ROOT_DOMAIN" }}/mcp'
         requested_audience_mode: 'explicit'
         response_types:
           - 'code'
