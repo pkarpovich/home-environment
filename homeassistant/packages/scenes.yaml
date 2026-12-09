@@ -1,0 +1,20 @@
+scene:
+  - id: living_room_warm_bright
+    name: Living room warm bright
+    icon: mdi:white-balance-incandescent
+    entities:
+      light.tv_strip_main: &warm_bright
+        state: "on"
+        brightness: 255
+        color_temp_kelvin: 2400
+      light.tv_strip_bottom: *warm_bright
+      light.tv_downlight_left: *warm_bright
+      light.tv_downlight_right: *warm_bright
+      light.desk_downlight: *warm_bright
+      light.sofa_wall_uplight: *warm_bright
+      light.kitchen_strip: *warm_bright
+      # The Yeelight strip goes no warmer than 2700 K.
+      light.sofa_strip:
+        state: "on"
+        brightness: 255
+        color_temp_kelvin: 2700
