@@ -29,7 +29,7 @@ services:
       - proxy
 
   bookorbit:
-    image: ghcr.io/bookorbit/bookorbit:3.10.0
+    image: ghcr.io/bookorbit/bookorbit:3.12.0
     container_name: bookorbit
     restart: unless-stopped
     init: true
