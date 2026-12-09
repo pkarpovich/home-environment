@@ -6,6 +6,7 @@
 /var/ralphex/config
 /var/ralphex/claude
 /var/ralphex/codex
+/var/ralphex/farm-runs
 /var/backups/restic-dumps
 /var/lib/docker/volumes/home-environment_letsencrypt
 /etc/fstab

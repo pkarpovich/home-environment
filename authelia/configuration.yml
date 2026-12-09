@@ -910,6 +910,7 @@ identity_providers:
           - 'farm:read'
           - 'farm:sync'
           - 'farm:cancel'
+          - 'farm:queue'
           - 'offline_access'
         audience:
           - 'https://streamcast.{{ mustEnv "ROOT_DOMAIN" }}'
