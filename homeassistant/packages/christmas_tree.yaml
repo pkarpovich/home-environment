@@ -1,0 +1,66 @@
+# While "Festive tree" is on, the five colour points of the tree's garland
+# shift one place every 10 s and fade into the next colour. Hue effects
+# replace the segment colours with one colour, so the animation is done here.
+# The offset comes from the clock, so the automation keeps no state.
+# A step changes six entities; they stay out of the recorder, or the
+# history would grow by about 50k rows a day.
+input_boolean:
+  festive_tree:
+    name: Festive tree
+    icon: mdi:pine-tree
+
+recorder:
+  exclude:
+    entities:
+      - light.festavia_string_lights_1_segment_1
+      - light.festavia_string_lights_1_segment_2
+      - light.festavia_string_lights_1_segment_3
+      - light.festavia_string_lights_1_segment_4
+      - light.festavia_string_lights_1_segment_5
+      - automation.festive_tree_step
+
+automation:
+  - id: festive_tree_start
+    alias: Festive tree start
+    description: Turns the tree's effect off so the segment colours show.
+    triggers:
+      - trigger: state
+        entity_id: input_boolean.festive_tree
+        to: "on"
+    actions:
+      - action: light.turn_on
+        target:
+          entity_id: light.festavia_string_lights_1
+        data:
+          effect: "off"
+
+  - id: festive_tree_step
+    alias: Festive tree step
+    description: Shifts the tree's segment colours one place.
+    mode: single
+    max_exceeded: silent
+    triggers:
+      - trigger: time_pattern
+        seconds: /10
+    conditions:
+      - condition: state
+        entity_id: input_boolean.festive_tree
+        state: "on"
+      - condition: state
+        entity_id: light.festavia_string_lights_1
+        state: "on"
+    actions:
+      - action: scene.apply
+        data:
+          transition: 8
+          entities: >
+            {% set palette = [[255, 0, 0], [255, 160, 0], [0, 200, 0], [255, 160, 0], [255, 0, 0]] %}
+            {% set shift = (now().timestamp() // 10) | int % 5 %}
+            {% set ns = namespace(entities={}) %}
+            {% for i in range(5) %}
+              {% set ns.entities = dict(ns.entities, **{
+                'light.festavia_string_lights_1_segment_' ~ (i + 1):
+                  {'state': 'on', 'rgb_color': palette[(i + shift) % 5]}
+              }) %}
+            {% endfor %}
+            {{ ns.entities }}
