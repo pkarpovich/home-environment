@@ -46,7 +46,7 @@ compose() {
 env_val() { sed -n "s/^$1=//p" "$ENV_FILE" | tail -1; }
 
 FARM_URL=$(env_val FARM_URL)
-RUNNER_NAME=$(env_val RUNNER_NAME)
+RUNNER_NAME=$(env_val RUNNER_AUTH_CLIENT_ID)
 
 farm_runner() {
     curl -sf --max-time 10 "$FARM_URL/health" |
