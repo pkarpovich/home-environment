@@ -34,7 +34,6 @@ services:
     restart: unless-stopped
     init: true
     environment:
-      - GAMELOG_PORT=9999
       - GAMELOG_DB_HOST=gamelog-db
       - GAMELOG_DB_PASSWORD=${GAMELOG_DB_PASSWORD}
       - GAMELOG_SECURE_COOKIE=true
