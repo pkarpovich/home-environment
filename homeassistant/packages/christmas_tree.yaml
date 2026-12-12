@@ -41,7 +41,7 @@ automation:
     max_exceeded: silent
     triggers:
       - trigger: time_pattern
-        seconds: /10
+        seconds: /2
     conditions:
       - condition: state
         entity_id: input_boolean.festive_tree
@@ -52,10 +52,10 @@ automation:
     actions:
       - action: scene.apply
         data:
-          transition: 8
+          transition: 1.5
           entities: >
             {% set palette = [[255, 0, 0], [255, 160, 0], [0, 200, 0], [255, 160, 0], [255, 0, 0]] %}
-            {% set shift = (now().timestamp() // 10) | int % 5 %}
+            {% set shift = (now().timestamp() // 2) | int % 5 %}
             {% set ns = namespace(entities={}) %}
             {% for i in range(5) %}
               {% set ns.entities = dict(ns.entities, **{
