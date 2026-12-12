@@ -1,0 +1,62 @@
+# Gamelog (github.com/mperezfo/Gamelog): the video game log the tuclaw agents keep.
+# Agents reach it through the tuclaw secret broker, which sends the session cookie
+# of the owner's account: a session renews itself while in use, so the cookie never
+# has to be replaced.
+services:
+  gamelog-db:
+    image: mariadb:12.3
+    container_name: gamelog-db
+    restart: unless-stopped
+    environment:
+      - MARIADB_DATABASE=gamelog
+      - MARIADB_USER=gamelog
+      - MARIADB_PASSWORD=${GAMELOG_DB_PASSWORD}
+      - MARIADB_RANDOM_ROOT_PASSWORD=true
+    volumes:
+      - gamelog_mariadb:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5m
+      start_period: 60s
+      start_interval: 2s
+    networks:
+      - proxy
+
+  gamelog:
+    image: ghcr.io/mperezfo/gamelog:1.3.3
+    container_name: gamelog
+    restart: unless-stopped
+    init: true
+    environment:
+      - GAMELOG_PORT=9999
+      - GAMELOG_DB_HOST=gamelog-db
+      - GAMELOG_DB_PASSWORD=${GAMELOG_DB_PASSWORD}
+      - GAMELOG_SECURE_COOKIE=true
+      - GAMELOG_SESSION_LIFETIME=8760h
+      - GAMELOG_IGDB_CLIENT_ID=${GAMELOG_IGDB_CLIENT_ID:-}
+      - GAMELOG_IGDB_CLIENT_SECRET=${GAMELOG_IGDB_CLIENT_SECRET:-}
+      - TZ=Europe/Warsaw
+    volumes:
+      - ./volumes/gamelog:/data
+    expose:
+      - 9999
+    networks:
+      - proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.gamelog.rule=Host(`gamelog.${ROOT_DOMAIN}`)"
+      - "traefik.http.routers.gamelog.entrypoints=https"
+      - "traefik.http.routers.gamelog.tls.certresolver=le"
+      - "traefik.http.services.gamelog.loadbalancer.server.port=9999"
+    depends_on:
+      gamelog-db:
+        condition: service_healthy
+      traefik:
+        condition: service_started
+
+networks:
+  proxy:
+    external: true
+
+volumes:
+  gamelog_mariadb:

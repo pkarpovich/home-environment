@@ -15,6 +15,7 @@ include:
   - path: compose-seaweedfs.yml
   - path: compose-slowreader.yml
   - path: compose-bookorbit.yml
+  - path: compose-gamelog.yml
   - path: compose-victoriametrics.yml
 
 services:
