@@ -23,7 +23,13 @@ services:
       - proxy
 
   gamelog:
-    image: ghcr.io/mperezfo/gamelog:1.3.3
+    # Built here: the published arm64 image links its backend against the glibc
+    # loader, which its Alpine base lacks, so it exits with "/app/server: not found".
+    build:
+      context: https://github.com/mperezfo/Gamelog.git#v1.3.3
+      args:
+        - VERSION=1.3.3
+    image: home-environment/gamelog:1.3.3
     container_name: gamelog
     restart: unless-stopped
     init: true
