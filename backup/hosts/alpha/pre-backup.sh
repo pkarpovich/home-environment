@@ -11,6 +11,11 @@ for c in content-collector-postgres youtube-postgres overcast-postgres pgvector 
     mv "$dump_dir/$c.sql.gz.tmp" "$dump_dir/$c.sql.gz"
 done
 
+if docker ps --format '{{.Names}}' | grep -qx gamelog-db; then
+    docker exec gamelog-db sh -c 'MYSQL_PWD="$MARIADB_PASSWORD" mariadb-dump -u "$MARIADB_USER" --single-transaction "$MARIADB_DATABASE"' | gzip > "$dump_dir/gamelog-db.sql.gz.tmp"
+    mv "$dump_dir/gamelog-db.sql.gz.tmp" "$dump_dir/gamelog-db.sql.gz"
+fi
+
 if docker ps --format '{{.Names}}' | grep -qx victoriametrics; then
     docker exec victoriametrics wget -qO- http://127.0.0.1:8428/snapshot/delete_all >/dev/null
     docker exec victoriametrics wget -qO- http://127.0.0.1:8428/snapshot/create >/dev/null
