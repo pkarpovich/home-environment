@@ -69,12 +69,44 @@
       "policyNames": [
         "obsidian-put"
       ]
+    },
+    {
+      "name": "wakeword-puck",
+      "credentials": [
+        {
+          "accessKey": "${WAKEWORD_PUCK_ACCESS_KEY}",
+          "secretKey": "${WAKEWORD_PUCK_SECRET_KEY}"
+        }
+      ],
+      "policyNames": [
+        "wakeword-put"
+      ]
+    },
+    {
+      "name": "wakeword-training",
+      "credentials": [
+        {
+          "accessKey": "${WAKEWORD_TRAINING_ACCESS_KEY}",
+          "secretKey": "${WAKEWORD_TRAINING_SECRET_KEY}"
+        }
+      ],
+      "policyNames": [
+        "wakeword-read"
+      ]
     }
   ],
   "policies": [
     {
       "name": "obsidian-put",
       "content": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"s3:PutObject\"],\"Resource\":[\"arn:aws:s3:::obsidian/*\"]}]}"
+    },
+    {
+      "name": "wakeword-put",
+      "content": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"s3:PutObject\"],\"Resource\":[\"arn:aws:s3:::wakeword-captures/*\"]}]}"
+    },
+    {
+      "name": "wakeword-read",
+      "content": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"s3:GetObject\"],\"Resource\":[\"arn:aws:s3:::wakeword-captures/*\"]},{\"Effect\":\"Allow\",\"Action\":[\"s3:ListBucket\"],\"Resource\":[\"arn:aws:s3:::wakeword-captures\"]}]}"
     }
   ]
 }
