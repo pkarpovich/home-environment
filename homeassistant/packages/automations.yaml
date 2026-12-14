@@ -132,7 +132,10 @@ automation:
   - action: script.heating_apply_schedule
 - id: '1764178900000'
   alias: Blackout Mode
-  description: Turn off all lights and Divoom when blackout button pressed
+  description: Turn off all lights and Divoom when blackout button pressed. The
+    tree is turned off a second time after 3 s - a festive tree step that started
+    just before the press sends its segment colours after the first off, and a
+    segment turned on turns the whole string back on.
   triggers:
   - trigger: state
     entity_id: input_button.blackout_mode
@@ -153,6 +156,11 @@ automation:
   - action: input_boolean.turn_on
     target:
       entity_id: input_boolean.sleep_mode
+  - delay:
+      seconds: 3
+  - action: light.turn_off
+    target:
+      entity_id: light.festavia_string_lights_1
   mode: single
 - id: '1766522772828'
   alias: Restore sunset lights after Hue Sync off
