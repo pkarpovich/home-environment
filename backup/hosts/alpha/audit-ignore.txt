@@ -5,6 +5,10 @@
 /var/lib/docker/volumes/home-environment_tempo
 # authelia sessions only - a re-login rebuilds it
 /var/lib/docker/volumes/home-environment_authelia_redis
+# turtle-hub BFF login sessions only (OAuth access and refresh tokens) - a
+# re-login rebuilds them, and a backup would only spread the tokens
+/var/lib/docker/volumes/turtle-hub_content_oracle_data
+/var/lib/docker/volumes/turtle-hub_nikki_bff_data
 # read-path bench database - an empty Postgres the harness restores a
 # content-collector dump into, and that dump is already backed up; the harness
 # directory itself is in includes.txt, it holds unversioned experiment code

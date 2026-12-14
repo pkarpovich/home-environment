@@ -17,8 +17,11 @@ report_gatus() {
 }
 trap report_gatus EXIT
 
+# A failed dump must not cost the host the rest of its backup: restic runs
+# anyway, and the run is reported failed afterwards.
+pre_status=0
 if [ -x "$host_dir/pre-backup.sh" ]; then
-    "$host_dir/pre-backup.sh" "$dump_dir"
+    "$host_dir/pre-backup.sh" "$dump_dir" || pre_status=$?
 fi
 
 restic cat config >/dev/null 2>&1 || restic init
@@ -29,3 +32,8 @@ restic backup \
     --exclude-file "$host_dir/excludes.txt" \
     --exclude-caches \
     --tag scheduled
+
+if [ "$pre_status" -ne 0 ]; then
+    echo "backup: pre-backup failed (exit $pre_status), the run is reported failed" >&2
+    exit "$pre_status"
+fi

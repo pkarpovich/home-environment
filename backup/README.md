@@ -5,7 +5,7 @@ Nightly encrypted backups of alpha and bravo to the Synology NAS (192.168.198.2)
 ## Architecture
 
 - **rest-server** runs on the NAS (Container Manager, `restic/rest-server`, data in `/volume2/restic_backups`) with `--append-only --private-repos`: each host authenticates as its own user (`alpha`, `bravo`), sees only its own repository, and cannot delete or overwrite existing snapshots - a compromised host cannot destroy its history.
-- **Each Pi** runs a systemd timer (`restic-backup.timer`) that executes `backup.sh`: pre-backup hook (database dumps) -> `restic backup` with the host's include/exclude lists -> success metric for Prometheus.
+- **Each Pi** runs a systemd timer (`restic-backup.timer`) that executes `backup.sh`: pre-backup hook (database dumps) -> `restic backup` with the host's include/exclude lists -> success push to Gatus. A dump that fails does not stop the run: on alpha every dump is a step of its own, the other dumps and `restic backup` still run (with the previous night's copy of the failed dump), and the run is reported failed. Before 2026-12-14 one failed dump cancelled the whole backup, which is how alpha went without one from 2026-12-10 to 2026-12-14 when VictoriaMetrics v1.158 started refusing GET on its snapshot API.
 - **Two secrets per host**, both outside git in `/etc/restic/`:
   - transport password (HTTP auth to rest-server, embedded in `RESTIC_REPOSITORY`)
   - repository encryption password (`/etc/restic/repo-pass`, generated on the host; keep a copy in the password manager - without it backups are unrecoverable)
