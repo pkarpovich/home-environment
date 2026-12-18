@@ -171,7 +171,17 @@ def build_aside(note, frag, back_id, label):
     aside.set("id", frag)
     aside.set(EP + "type", "footnote")
     aside.set("role", "doc-footnote")
-    paragraphs = [copy.deepcopy(c) for c in note if isinstance(c.tag, str) and local(c) in BLOCKS - {"h1", "h2", "h3", "h4", "h5", "h6"}]
+    headings = {"h1", "h2", "h3", "h4", "h5", "h6"}
+    if local(note) in headings:
+        # Calibre's FB2 conversion puts the note id on the number heading; the text follows it.
+        body_els = []
+        for sib in note.itersiblings():
+            if local(sib) in headings:
+                break
+            body_els.append(sib)
+    else:
+        body_els = list(note)
+    paragraphs = [copy.deepcopy(c) for c in body_els if isinstance(c.tag, str) and local(c) in BLOCKS - headings]
     paragraphs = [p for p in paragraphs if not is_return_link(p)]
     if not paragraphs:
         p = etree.Element(H + "p")
