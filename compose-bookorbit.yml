@@ -4,10 +4,11 @@
 # audio of one book in one folder, and publishing writes <book>.readaloud.epub
 # next to them.
 #
-# read-aloud lives on the NAS too because the alignment worker runs natively on
-# a Mac (MLX on Apple Silicon), not here: it reads the library and writes into the
-# job folder through the SMB share, mapped back to /books and /data/read-aloud
-# with READ_ALOUD_PATH_MAP. BOOKORBIT_READ_ALOUD_WORKER_URL stays empty until it runs.
+# The read-aloud worker aligns the text with the audio, which is what syncs the
+# reading position between the EPUB and the audiobook. It runs here on the CPU:
+# QuartzNet is small, and a native worker on a Mac would need the Mac awake, the
+# shares mounted there and a path map. Its temp folder is a tmpfs because
+# unpacking an EPUB on a network share can fail with ENOTEMPTY.
 services:
   bookorbit-db:
     image: pgvector/pgvector:pg18
@@ -29,7 +30,7 @@ services:
       - proxy
 
   bookorbit:
-    image: ghcr.io/bookorbit/bookorbit:3.12.0
+    image: ghcr.io/bookorbit/bookorbit:3.13.0
     container_name: bookorbit
     restart: unless-stopped
     init: true
@@ -50,8 +51,8 @@ services:
       - LIBRARY_BROWSE_ROOT=/books
       # auth.<domain> resolves to alpha's LAN address, which the OIDC client refuses by default
       - OIDC_ALLOW_LOCAL_ISSUERS=true
-      - READ_ALOUD_WORKER_URL=${BOOKORBIT_READ_ALOUD_WORKER_URL:-}
-      - READ_ALOUD_WORKER_TOKEN=${BOOKORBIT_READ_ALOUD_WORKER_TOKEN:-}
+      - READ_ALOUD_WORKER_URL=http://bookorbit-read-aloud-worker:8787
+      - READ_ALOUD_WORKER_TOKEN=${BOOKORBIT_READ_ALOUD_WORKER_TOKEN}
     volumes:
       - /mnt/nas/bookorbit/library:/books
       - ./volumes/bookorbit:/data
@@ -85,6 +86,39 @@ services:
         condition: service_healthy
       traefik:
         condition: service_started
+
+  bookorbit-read-aloud-worker:
+    image: ghcr.io/bookorbit/bookorbit-read-aloud-worker:3.13.0
+    container_name: bookorbit-read-aloud-worker
+    restart: unless-stopped
+    user: "1000:1000"
+    environment:
+      - READ_ALOUD_WORKER_TOKEN=${BOOKORBIT_READ_ALOUD_WORKER_TOKEN}
+      - READ_ALOUD_LIBRARY_ROOTS=/books
+      - READ_ALOUD_WORK_ROOT=/data/read-aloud/jobs
+      - READ_ALOUD_TMP_DIR=/tmp
+      - READ_ALOUD_CTC_DEVICE=cpu
+    volumes:
+      - /mnt/nas/bookorbit/library:/books:ro
+      - /mnt/nas/bookorbit/read-aloud:/data/read-aloud
+    read_only: true
+    tmpfs:
+      - /tmp:size=2g
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 60s
+    expose:
+      - 8787
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:8787/health',{headers:{authorization:'Bearer '+process.env.READ_ALOUD_WORKER_TOKEN}}).then(r=>process.exit(r.ok?0:1),()=>process.exit(1))\""]
+      interval: 5m
+      timeout: 10s
+      start_period: 60s
+      start_interval: 2s
+    networks:
+      - proxy
 
 networks:
   proxy:
