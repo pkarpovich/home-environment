@@ -11,7 +11,7 @@
 # unpacking an EPUB on a network share can fail with ENOTEMPTY.
 services:
   bookorbit-db:
-    image: pgvector/pgvector:pg18
+    image: pgvector/pgvector:pg18-trixie
     container_name: bookorbit-db
     restart: unless-stopped
     environment:
