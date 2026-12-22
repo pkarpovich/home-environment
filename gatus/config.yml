@@ -486,6 +486,8 @@ endpoints:
     group: Turtle Hub
     url: "https://calendar.pkarpovich.space/healthz"
     interval: 5m
+    client:
+      timeout: 20s
     conditions:
       - "[STATUS] == 200"
       - "[BODY].status == ok"
@@ -497,6 +499,8 @@ endpoints:
     group: Turtle Hub
     url: "https://reminders.pkarpovich.space/healthz"
     interval: 5m
+    client:
+      timeout: 20s
     conditions:
       - "[STATUS] == 200"
       - "[BODY].status == ok"
@@ -508,6 +512,8 @@ endpoints:
     group: Turtle Hub
     url: "https://mail.pkarpovich.space/healthz"
     interval: 5m
+    client:
+      timeout: 20s
     conditions:
       - "[STATUS] == 200"
       - "[BODY].status == ok"
@@ -519,6 +525,8 @@ endpoints:
     group: Turtle Hub
     url: "http://pavels-macbook-pro-2021.tailfd498.ts.net:8790/healthz"
     interval: 5m
+    client:
+      timeout: 20s
     conditions:
       - "[STATUS] == 200"
       - "[BODY].status == ok"
