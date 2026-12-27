@@ -9,6 +9,8 @@
 # QuartzNet is small, and a native worker on a Mac would need the Mac awake, the
 # shares mounted there and a path map. Its temp folder is a tmpfs because
 # unpacking an EPUB on a network share can fail with ENOTEMPTY.
+# The tmpfs holds the finished EPUB with the audio inside, copied more than
+# once, so it needs about three times the size of the audiobook.
 services:
   bookorbit-db:
     image: pgvector/pgvector:pg18-trixie
@@ -103,7 +105,7 @@ services:
       - /mnt/nas/bookorbit/read-aloud:/data/read-aloud
     read_only: true
     tmpfs:
-      - /tmp:size=2g
+      - /tmp:size=6g
     cap_drop:
       - ALL
     security_opt:
