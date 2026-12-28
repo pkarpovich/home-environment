@@ -366,10 +366,6 @@
         id: simple_icon
         icon: linkding
         href: {{HOMEPAGE_VAR_LINKDING_URL}}
-    - Ryot:
-        id: simple_icon
-        icon: ryot
-        href: {{HOMEPAGE_VAR_RYOT_URL}}
     - Slow Reader:
         id: simple_icon
         icon: mdi-rss

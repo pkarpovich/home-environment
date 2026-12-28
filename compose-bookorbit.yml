@@ -32,7 +32,7 @@ services:
       - proxy
 
   bookorbit:
-    image: ghcr.io/bookorbit/bookorbit:3.13.0
+    image: ghcr.io/bookorbit/bookorbit:3.14.0
     container_name: bookorbit
     restart: unless-stopped
     init: true
@@ -90,7 +90,7 @@ services:
         condition: service_started
 
   bookorbit-read-aloud-worker:
-    image: ghcr.io/bookorbit/bookorbit-read-aloud-worker:3.13.0
+    image: ghcr.io/bookorbit/bookorbit-read-aloud-worker:3.14.0
     container_name: bookorbit-read-aloud-worker
     restart: unless-stopped
     user: "1000:1000"
