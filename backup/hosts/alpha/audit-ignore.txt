@@ -20,7 +20,6 @@ cc-bench-pg
 /var/lib/docker/volumes/turtle-hub_overcast_postgres
 /var/lib/docker/volumes/turtle-hub_pgvector_postgres
 /var/lib/docker/volumes/turtle-hub_heap_postgres
-/var/lib/docker/volumes/home-environment_ryot_postgres
 /var/lib/docker/volumes/home-environment_bookorbit_postgres
 # raw mariadb volume - covered via mariadb-dump in pre-backup.sh
 /var/lib/docker/volumes/home-environment_gamelog_mariadb

@@ -42,7 +42,7 @@ dump_sqlite() {
         mv "$out.tmp" "$out"
 }
 
-for c in content-collector-postgres youtube-postgres overcast-postgres pgvector ryot-db heap-postgres bookorbit-db; do
+for c in content-collector-postgres youtube-postgres overcast-postgres pgvector heap-postgres bookorbit-db; do
     running "$c" || continue
     dump_postgres "$c" || fail "$c"
 done
