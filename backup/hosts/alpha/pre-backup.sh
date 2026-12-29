@@ -55,7 +55,7 @@ if running victoriametrics; then
     snapshot_victoriametrics || fail victoriametrics
 fi
 
-for db in /home/pi/turtle-hub/.db/*.db /home/pi/magnet-feed-sync/.db/*.db /home/pi/home-environment/volumes/linkding/*.sqlite3 /srv/gitea/gitea/gitea.db /var/lib/docker/volumes/turtle-hub_yotei_data/_data/yotei.db; do
+for db in /home/pi/turtle-hub/.db/*.db /home/pi/magnet-feed-sync/.db/*.db /home/pi/home-environment/volumes/linkding/*.sqlite3 /srv/gitea/gitea/gitea.db /var/lib/docker/volumes/turtle-hub_yotei_data/_data/yotei.db /var/lib/docker/volumes/turtle-hub_esports_data/_data/esports.db; do
     [ -f "$db" ] || continue
     dump_sqlite "$db" || fail "$db"
 done
