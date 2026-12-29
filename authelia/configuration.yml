@@ -426,6 +426,7 @@ identity_providers:
           - 'content-collector:play'
           - 'content-collector:triage'
           - 'overcast:read'
+          - 'overcast:write'
           - 'twitch:read'
           - 'boosty:read'
           - 'streamcast:watch'
