@@ -37,6 +37,7 @@ automation:
   - id: festive_tree_step
     alias: Festive tree step
     description: Shifts the tree's segment colours one place.
+    initial_state: true
     mode: single
     max_exceeded: silent
     triggers:
@@ -64,3 +65,38 @@ automation:
               }) %}
             {% endfor %}
             {{ ns.entities }}
+
+  - id: festive_tree_off
+    alias: Festive tree off
+    description: >
+      Keeps the tree off, whoever turned it off. A step that is running sends
+      its colours after the off, and a coloured segment turns the whole tree
+      back on. So the steps stop, the running one finishes, and only then the
+      tree gets the final off. The last delay lets the late "on" state of the
+      tree pass before the steps are enabled again.
+    mode: single
+    max_exceeded: silent
+    triggers:
+      - trigger: state
+        entity_id: light.festavia_string_lights_1
+        from: "on"
+        to: "off"
+    conditions:
+      - condition: state
+        entity_id: input_boolean.festive_tree
+        state: "on"
+    actions:
+      - action: automation.turn_off
+        target:
+          entity_id: automation.festive_tree_step
+        data:
+          stop_actions: false
+      - wait_template: "{{ state_attr('automation.festive_tree_step', 'current') == 0 }}"
+        timeout: 10
+      - action: light.turn_off
+        target:
+          entity_id: light.festavia_string_lights_1
+      - delay: 5
+      - action: automation.turn_on
+        target:
+          entity_id: automation.festive_tree_step
