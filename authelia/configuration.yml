@@ -802,6 +802,7 @@ identity_providers:
           - 'youtube:sync'
           - 'boosty:read'
           - 'overcast:read'
+          - 'overcast:write'
           - 'esports:read'
           - 'media-metadata:read'
           - 'yotei:read'
