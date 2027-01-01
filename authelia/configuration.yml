@@ -7,6 +7,13 @@ server:
     authz:
       forward-auth:
         implementation: 'ForwardAuth'
+    # A bucket gets back one request per period, so the default hourly bucket
+    # leaves a service that runs out of it one token request an hour.
+    rate_limits:
+      openid_connect_token:
+        buckets:
+          - period: '10s'
+            requests: 120
 
 log:
   level: 'info'
