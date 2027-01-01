@@ -1020,6 +1020,32 @@ identity_providers:
             key: {{ secret "/config/secrets/farm-runner-mbp-native.pub" | mindent 14 "|" | msquote }}
         access_token_signed_response_alg: 'RS256'
         lifespan: 'machine'
+      - client_id: 'murdock-check'
+        client_name: 'murdock acceptance check'
+        public: false
+        grant_types:
+          - 'client_credentials'
+        scopes:
+          - 'murdock:read'
+          - 'murdock:write'
+        audience:
+          - 'murdock'
+        requested_audience_mode: 'explicit'
+        token_endpoint_auth_method: 'private_key_jwt'
+        token_endpoint_auth_signing_alg: 'RS256'
+        introspection_endpoint_auth_method: 'private_key_jwt'
+        introspection_endpoint_auth_signing_alg: 'RS256'
+        revocation_endpoint_auth_method: 'private_key_jwt'
+        revocation_endpoint_auth_signing_alg: 'RS256'
+        pushed_authorization_request_endpoint_auth_method: 'private_key_jwt'
+        pushed_authorization_request_endpoint_auth_signing_alg: 'RS256'
+        jwks:
+          - key_id: 'murdock-check-2027-01-01'
+            algorithm: 'RS256'
+            use: 'sig'
+            key: {{ secret "/config/secrets/murdock-check.pub" | mindent 14 "|" | msquote }}
+        access_token_signed_response_alg: 'RS256'
+        lifespan: 'machine'
 
 storage:
   local:
